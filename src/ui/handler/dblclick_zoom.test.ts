@@ -1,5 +1,6 @@
 import {describe, beforeEach, test, expect, vi} from 'vitest';
 import simulate from '../../../test/unit/lib/simulate_interaction.ts';
+import {browser} from '../../util/browser.ts';
 import * as timeControl from '../../util/time_control.ts';
 import {beforeMapTest, sleep} from '../../util/test/util.ts';
 import {Map, type MapOptions} from '../map.ts';
@@ -90,6 +91,52 @@ describe('dbclick_zoom', () => {
         expect(spy).toHaveBeenCalled();
         expect(spy.mock.calls[0][0].zoom).toBe(11.0);
         map.remove();
+    });
+
+    test('double-click advances to the next three-level zoom increment', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 3});
+        onTestFinished(() => map.remove());
+
+        simulate.dblclick(map.getCanvas());
+        expect(map.getZoom()).toBe(15);
+    });
+
+    test('Shift-double-click steps down with a two-level zoom snap interval', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 2});
+        onTestFinished(() => map.remove());
+
+        map.getCanvas().dispatchEvent(new MouseEvent('dblclick', {bubbles: true, shiftKey: true}));
+        expect(map.getZoom()).toBe(10);
+    });
+
+    test('double-tap advances to the next three-level zoom increment', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 3});
+        onTestFinished(() => map.remove());
+        const canvas = map.getCanvas();
+        const touch = {target: canvas, identifier: 0, clientX: 20, clientY: 20};
+
+        simulate.touchstart(canvas, {touches: [touch]});
+        simulate.touchend(canvas);
+        simulate.touchstart(canvas, {touches: [touch]});
+        simulate.touchend(canvas);
+        expect(map.getZoom()).toBe(15);
+    });
+
+    test('a two-finger tap steps down with a two-level zoom snap interval', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 2});
+        onTestFinished(() => map.remove());
+        const canvas = map.getCanvas();
+
+        simulate.touchstart(canvas, {touches: [
+            {target: canvas, identifier: 0, clientX: 20, clientY: 20},
+            {target: canvas, identifier: 1, clientX: 60, clientY: 20}
+        ]});
+        simulate.touchend(canvas);
+        expect(map.getZoom()).toBe(10);
     });
 
     test('DoubleClickZoomHandler double-tap snaps to nearest zoomSnap', async () => {

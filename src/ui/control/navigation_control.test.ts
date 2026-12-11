@@ -1,6 +1,7 @@
 import {describe, beforeEach, afterEach, test, expect, vi} from 'vitest';
 import simulate from '../../../test/unit/lib/simulate_interaction.ts';
 import {createMap as globalCreateMap, beforeMapTest} from '../../util/test/util.ts';
+import {browser} from '../../util/browser.ts';
 import {NavigationControl} from './navigation_control.ts';
 
 function createMap() {
@@ -41,6 +42,16 @@ describe('NavigationControl', () => {
         expect(
             map.getContainer().querySelectorAll('.maplibregl-ctrl-zoom-out')
         ).toHaveLength(1);
+    });
+
+    test('the zoom out button steps down with a two-level zoom snap interval', () => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        map.setZoomSnap(2);
+        map.setZoom(12);
+        map.addControl(new NavigationControl());
+
+        simulate.click(map.getContainer().querySelector('.maplibregl-ctrl-zoom-out'));
+        expect(map.getZoom()).toBe(10);
     });
 
     test('contains compass button', () => {
