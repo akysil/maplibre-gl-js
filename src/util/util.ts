@@ -511,6 +511,15 @@ export function evaluateZoomSnap(zoom: number, zoomSnap: number, delta?: number)
 }
 
 /**
+ * Returns the snapped target for a discrete zoom step. The target must advance in the direction of the step.
+ */
+export function getDiscreteZoomTarget(zoom: number, zoomSnap: number, step: number): number {
+    const target = zoom + step;
+    const snapped = evaluateZoomSnap(target, zoomSnap);
+    return (snapped - zoom) * step > 0 ? snapped : evaluateZoomSnap(target, zoomSnap, step);
+}
+
+/**
  * Create an object by filtering out values of an existing object.
  */
 export function filterObject(input: any, iterator: Function, context?: any): any {

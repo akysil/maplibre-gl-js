@@ -4183,6 +4183,37 @@ describe('fitScreenCoordinates globe projection', () => {
 });
 
 describe('zoomSnap', () => {
+    test('zoomOut() steps down from a snapped zoom with a two-level interval', () => {
+        const {camera} = createCamera({zoomSnap: 2}, false, {zoom: 12});
+        camera.zoomOut({duration: 0});
+        expect(camera.getZoom()).toBe(10);
+    });
+
+    test('zoomIn() steps up from a snapped zoom with a three-level interval', () => {
+        const {camera} = createCamera({zoomSnap: 3}, false, {zoom: 12});
+        camera.zoomIn({duration: 0});
+        expect(camera.getZoom()).toBe(15);
+    });
+
+    test('zoomOut() clamps a snapped step to the minimum zoom', () => {
+        const {camera} = createCamera({zoomSnap: 3, minZoom: 10}, false, {zoom: 12});
+        camera.zoomOut({duration: 0});
+        expect(camera.getZoom()).toBe(10);
+    });
+
+    test('zoomIn() clamps a snapped step to the maximum zoom', () => {
+        const {camera} = createCamera({zoomSnap: 3, maxZoom: 14}, false, {zoom: 12});
+        camera.zoomIn({duration: 0});
+        expect(camera.getZoom()).toBe(14);
+    });
+
+    test('zoomOut() snaps down when the nearest increment would zoom in', () => {
+        const {camera} = createCamera({}, false, {zoom: 11.9});
+        camera.setZoomSnap(3);
+        camera.zoomOut({duration: 0});
+        expect(camera.getZoom()).toBe(9);
+    });
+
     test('zoomIn() with zoomSnap set to 1.0', () => {
         const {camera} = createCamera({zoomSnap: 1.0});
         camera.setZoom(9.7);
