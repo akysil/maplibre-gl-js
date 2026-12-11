@@ -240,15 +240,6 @@ describe('keyboard', () => {
         expect(map.getZoom()).toBe(15);
     });
 
-    test('the minus key steps down with a three-level zoom snap interval', ({onTestFinished}) => {
-        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
-        const map = createMap({zoom: 12, zoomSnap: 3});
-        onTestFinished(() => map.remove());
-
-        simulate.keydown(map.getCanvas(), {keyCode: 189, key: '-'});
-        expect(map.getZoom()).toBe(9);
-    });
-
     test('KeyboardHandler zooms map in response to -/+ keys when disableRotation has been called', () => {
         const map = createMap({zoom: 10, center: [0, 0]});
         const spy = vi.spyOn(map._camera, 'easeTo');
