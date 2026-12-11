@@ -1,4 +1,4 @@
-import {evaluateZoomSnap} from '../../util/util.ts';
+import {getDiscreteZoomTarget} from '../../util/util.ts';
 
 import type {Handler, HandlerResult} from '../handler_manager.ts';
 import type {Camera} from '../camera.ts';
@@ -22,6 +22,8 @@ const defaultOptions = {
  * - `Shift+⇠`: Decrease the rotation by 15 degrees.
  * - `Shift+⇡`: Increase the pitch by 10 degrees.
  * - `Shift+⇣`: Decrease the pitch by 10 degrees.
+ *
+ * Zoom shortcuts respect `zoomSnap` and advance to the next increment if the requested step would stall or reverse.
  *
  * @group Handlers
  */
@@ -123,7 +125,7 @@ export class KeyboardHandler implements Handler {
                 easeId: 'keyboardHandler',
                 easing: easeOut,
 
-                zoom: zoomDir ? evaluateZoomSnap(zoom + zoomDir * (e.shiftKey ? 2 : 1), this._camera.getZoomSnap()) : zoom,
+                zoom: zoomDir ? getDiscreteZoomTarget(zoom, this._camera.getZoomSnap(), zoomDir * (e.shiftKey ? 2 : 1)) : zoom,
                 bearing: bearing + bearingDir * this._bearingStep,
                 pitch: pitch + pitchDir * this._pitchStep,
                 offset: [-xDir * this._panStep, -yDir * this._panStep],

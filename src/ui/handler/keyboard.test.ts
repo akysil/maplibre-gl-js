@@ -1,6 +1,7 @@
 import {describe, beforeEach, test, expect, vi} from 'vitest';
 import {Map} from '../../ui/map.ts';
 import {DOM} from '../../util/dom.ts';
+import {browser} from '../../util/browser.ts';
 import simulate from '../../../test/unit/lib/simulate_interaction.ts';
 import {beforeMapTest} from '../../util/test/util.ts';
 
@@ -219,6 +220,33 @@ describe('keyboard', () => {
         map.setZoom(9.4);
         simulate.keydown(map.getCanvas(), {keyCode: 187, key: 'Equal'});
         expect(spy.mock.calls[1][0].zoom).toBe(10.5);
+    });
+
+    test('the minus key steps down with a two-level zoom snap interval', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 2});
+        onTestFinished(() => map.remove());
+
+        simulate.keydown(map.getCanvas(), {keyCode: 189, key: '-'});
+        expect(map.getZoom()).toBe(10);
+    });
+
+    test('the plus key steps up with a three-level zoom snap interval', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 3});
+        onTestFinished(() => map.remove());
+
+        simulate.keydown(map.getCanvas(), {keyCode: 107, key: '+'});
+        expect(map.getZoom()).toBe(15);
+    });
+
+    test('the minus key steps down with a three-level zoom snap interval', ({onTestFinished}) => {
+        vi.spyOn(browser, 'prefersReducedMotion', 'get').mockReturnValue(true);
+        const map = createMap({zoom: 12, zoomSnap: 3});
+        onTestFinished(() => map.remove());
+
+        simulate.keydown(map.getCanvas(), {keyCode: 189, key: '-'});
+        expect(map.getZoom()).toBe(9);
     });
 
     test('KeyboardHandler zooms map in response to -/+ keys when disableRotation has been called', () => {
